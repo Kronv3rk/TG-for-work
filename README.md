@@ -42,3 +42,27 @@
 ## Совместимость
 
 Требуется Android 7.0 (API 24) или новее. Обмен с Telegram в версии 2.0.0 проверен на эмуляторах Android 15, 16 и 17. Доступность маршрутов зависит от сети. В расширенных настройках можно разрешить резервный HTTP/2 для медиаданных. Приложение выбирает его автоматически, если обычные маршруты недоступны. По умолчанию режим отключён.
+
+## Сборка и проверки
+
+Требуются JDK 17 и Android SDK 35. Gradle 8.9 загружается через Gradle Wrapper.
+
+Linux и macOS:
+
+```bash
+./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug
+./gradlew --no-daemon :app:assembleDebug
+python3 scripts/test_release_policy.py
+```
+
+Windows:
+
+```powershell
+.\gradlew.bat --no-daemon :app:testDebugUnitTest :app:lintDebug
+.\gradlew.bat --no-daemon :app:assembleDebug
+python scripts/test_release_policy.py
+```
+
+Отчёты JUnit находятся в `app/build/reports/tests/testDebugUnitTest/`, Lint — в `app/build/reports/lint-results-debug.html`. Локальная debug-сборка не предназначена для обновления подписанного релиза. Выпуск подписанной версии выполняется отдельным процессом CI с явным подтверждением публикации.
+
+[Жизненный цикл сервиса](docs/service-lifecycle.md)
