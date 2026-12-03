@@ -37,4 +37,15 @@ class ProxyCommandQueueTest {
         })
         assertEquals(listOf("socket opened", "socket closed", "failure"), events)
     }
+    @Test
+    fun cleanupFailureIsPreservedWithoutReplacingOperationFailure() {
+        val primary = IllegalStateException("operation failed")
+        val cleanup = IllegalArgumentException("cleanup failed")
+        var observed: Throwable? = null
+        val queue = ProxyCommandQueue(Executor { it.run() }, { it.run() })
+        queue.submit({ throw primary }, { throw cleanup }, { observed = it.exceptionOrNull() })
+        assertTrue(observed === primary)
+        assertEquals(listOf(cleanup), primary.suppressed.toList())
+    }
+
 }
